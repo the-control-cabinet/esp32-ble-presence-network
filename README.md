@@ -12,7 +12,7 @@
 > - **Roles ([doc 01](docs/01-proxy-roles.md)):** one **connection proxy per floor**, passive proxies elsewhere, and **lean** plant/metering boards with no optional radio or MQTT work.
 > - **Discovery logger ([doc 02](docs/02-scanner-v2.md)):** de-duplicates devices **on the ESP32** and publishes every 10 minutes. It captured **300+ distinct devices**; v2 cut the per-advertisement work to a single lookup.
 > - **Faults fixed:** an unbounded list **crashed a board** (capped at 200); a **15 s MQTT keepalive** caused disconnect cycling (60 s).
-> - **Open incident ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)):** task-watchdog resets on **ESPHome 2026.10.0**. Six hypotheses were eliminated one variable at a time, matched to upstream reports; **fix pending upstream**.
+> - **Incident ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)):** task-watchdog resets. Six hypotheses eliminated one at a time; then a restart counter showed every in-service reset at a **whole multiple of 10 minutes of uptime**: the 10-minute ~8 KB list publish. Removed on one board (33.6 h clean), then on all eight (22 Nov).
 
 **Portfolio position:** Field level · wireless sensor network. Occupancy sensing is the input to demand-based control (DCV, optimum start, lighting). Related: [HA integration schedule](https://github.com/the-control-cabinet/home-assistant-integration-schedule)
 
@@ -89,10 +89,11 @@ flowchart LR
 | 6 | Heavy per-advertisement scanner work | String building and a linear search on every advertisement | **v2:** map keyed by address; work only for new devices ([doc 02](docs/02-scanner-v2.md)) | Make the common case cheap |
 | 7 | Duplicate entities via MQTT discovery | The scanner's MQTT connection also published discovery | `discovery: false`; MQTT removed from boards that don't need it | Use a transport only for what it's for |
 | 8 | `//` comment broke compilation | ESPHome 2026.10 lambda emission | No `//` comments inside lambdas | Toolchain changes can change what's legal |
-| 9 | **Watchdog resets (open)** | Matches upstream ESPHome 2026.10.0 reports | See [doc 03](docs/03-incident-esphome-2026-10-watchdog.md): fix pending | Instrument, one variable at a time, check upstream |
+| 9 | **Watchdog resets** | Boot-time resets on 2026.10.0 matched upstream reports; the in-service resets were the **10-minute ~8 KB list publish** (resets at whole multiples of 10 min uptime) | List publish removed, count kept: one board 33.6 h clean, then all eight (22 Nov) ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)) | Line failures up against the board's own clocks; keep periodic work small |
 
 ## 6. Roadmap
-- [ ] **ESPHome fix for the watchdog resets:** update one board first, confirm uptime, then roll out ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)).
+- [x] **Watchdog resets:** cause found (the 10-minute list publish), removed on one board, then the fleet (22 Nov) ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)).
+- [ ] 24-48 h check after the rollout; then the 1st-floor board's second cause (weak Wi-Fi, shaver component, MQTT discovery); then decide whether the device list returns as small per-device messages.
 - [ ] Move the ground-floor connection role to the understairs plant board, after the fix.
 - [ ] **Calibration exercise ([doc 05](docs/05-calibration-exercise.md)):** measure every receiver at 1 m against a fixed-power reference, set per-scanner offsets, fit attenuation, then a walk test against acceptance criteria. Never done so far: presence currently runs on defaults.
 - [ ] 3D spatial mapping with Bermuda (floor-aware).

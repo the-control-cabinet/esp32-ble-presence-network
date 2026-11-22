@@ -1,4 +1,4 @@
-# 03 · Incident: Task-Watchdog Resets on ESPHome 2026.10.x (Open, Upstream Fix Pending)
+# 03 · Incident: Task-Watchdog Resets on ESPHome 2026.10.x (In-Service Cause Found 22 Nov: the 10-Minute List Publish)
 
 [← Back to README](../README.md)
 
@@ -73,7 +73,26 @@ The same signature (`Task wdt` in `esp_vApplicationIdleHook`, crashed core 1, ES
 
 **Next:** compare Reset Reasons after the 2026.10.2 OTA reboots (ignore those) over several days; hold the Studio passive test until then (one change at a time).
 
+## Update: the cause of the in-service resets (19-22 Nov 2026)
+
+**Instrumentation (19 Nov 13:26):** a restart counter per scanner board in HA (an `input_number` per board, incremented by an automation when its uptime falls, plus a logbook line), alongside the Reset Reason sensors.
+
+**The pattern:** every in-service reset was a **task watchdog**, and every one happened at a **whole multiple of 10 minutes of uptime**. The only thing on these boards on a 10-minute clock is the discovery logger's interval ([doc 02](02-scanner-v2.md)): it walks the map of up to 200 devices, builds one JSON string (~8 KB) and publishes it over MQTT. Heap was healthy before each reset (no leak), so the build and publish were blocking for longer than the watchdog allows.
+
+**What it wasn't:** message size alone. The Play Room board publishes a full 200-device list and almost never resets; the boards that reset most also had busy radios (active connections, weaker Wi-Fi), so the publish tips an already loaded board over.
+
+**The test (one board, one change):** Family Room / Kitchen flashed 20 Nov ~22:50 with the list publish removed (the count is still published every 10 minutes). **Result: 33.6 h with no restart** (it had restarted 12 times since 19 Nov 13:26).
+
+**Rollout (22 Nov 09:02-09:21):** the other seven scanner boards, same single change, each built from its live YAML and validated. Restart counters at 09:17, i.e. over ~68 h before the change: 1st-floor connection board 22, Family Room 12, Master Bedroom 10, two other bedrooms/office 9 and 9, Lounge 8, Studio 3, Play Room 1. Check at 24-48 h.
+
+**Still open:**
+- The **1st-floor board** has a second likely cause on top: the weakest signal in the fleet (−75 dBm), the shaver bridge component and MQTT discovery still on. One change at a time, after the rollout check.
+- HA's "BLE Device List" sensors stop updating. If the list is wanted back, it returns as **small per-device messages** (one short publish per new device) rather than one large one.
+- The earlier **boot-time** resets on 2026.10.0 (1-4 minutes after boot) were a different pattern and are not re-opened here.
+
 ## Lessons
+- **Line resets up against the board's own clocks.** "Whole multiples of 10 minutes of uptime" pointed straight at the one 10-minute job; wall-clock times alone hid it.
+- **Big work in an interval lambda runs on the main loop.** Building and sending an 8 KB message every 10 minutes was enough to starve the watchdog on a busy board. Keep periodic work small, or spread it out.
 - **Instrument before guessing.** Adding heap and loop-time sensors ruled out three hypotheses within an hour.
 - **One variable per flash.** Each test changed exactly one thing.
 - **Read the backtrace for *where*, not just *that*.** An idle-task backtrace on the crashed core points away from the application loop.

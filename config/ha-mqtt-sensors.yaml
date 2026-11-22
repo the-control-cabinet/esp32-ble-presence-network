@@ -1,4 +1,6 @@
 # Home Assistant (configuration.yaml): one count + one list sensor per scanner board.
+# 22 Nov 2026: the boards no longer publish all_devices (doc 03), so the list sensors keep their
+# last attributes; remove them, or move them to per-device topics if the list returns.
 # Renaming a board: change only the name: lines. Keep unique_id and topics, so the entity
 # and its history carry on.
 mqtt:

@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.4.0] - 2026-11-22
+- Incident 03: in-service cause found: every task-watchdog reset at a whole multiple of 10 minutes of uptime, i.e. the discovery logger's ~8 KB list publish. One-board test (count only) ran 33.6 h clean; rolled out to all eight scanner boards on 22 Nov. Restart counter instrumentation; open items (1st-floor board's second cause, list as per-device messages).
+- config/ble-scanner-dedup.yaml: count-only interval. config/ha-mqtt-sensors.yaml: note on the stale list sensors.
+- README: incident summary and roadmap.
+
 ## [2.3.0] - 2026-11-02
 - Incident 03: 2026.10.1 confirmed failing (in-service task-watchdog resets on Family Room and Studio); shaver connection churn; fleet updated to 2026.10.2 (Bluetooth-proxy held-connection fix, no fix for #21716) with no YAML changes; router-side Wi-Fi signal now available per board.
 
