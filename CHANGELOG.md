@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.0] - 2026-11-26
+- Incident 03 update (22-26 Nov): rollout result; the 1st-floor board's irregular resets; ESP-IDF 5.5.5 pin (bridge issue #26) didn't fix them alone; re-bonding the shaver did (52 h+ clean); shaver integration set-up and old service names still open; fleet-wide reset-by-peer drops are network-side; ESPHome 2026.11.1 checked and held. New lesson.
+- README: incident summary, document table, roadmap.
+
 ## [2.4.0] - 2026-11-22
 - Incident 03: in-service cause found: every task-watchdog reset at a whole multiple of 10 minutes of uptime, i.e. the discovery logger's ~8 KB list publish. One-board test (count only) ran 33.6 h clean; rolled out to all eight scanner boards on 22 Nov. Restart counter instrumentation; open items (1st-floor board's second cause, list as per-device messages).
 - config/ble-scanner-dedup.yaml: count-only interval. config/ha-mqtt-sensors.yaml: note on the stale list sensors.

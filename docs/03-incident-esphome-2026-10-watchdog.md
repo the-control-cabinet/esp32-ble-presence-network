@@ -90,10 +90,27 @@ The same signature (`Task wdt` in `esp_vApplicationIdleHook`, crashed core 1, ES
 - HA's "BLE Device List" sensors stop updating. If the list is wanted back, it returns as **small per-device messages** (one short publish per new device) rather than one large one.
 - The earlier **boot-time** resets on 2026.10.0 (1-4 minutes after boot) were a different pattern and are not re-opened here.
 
+## Update: after the rollout, and the 1st-floor board's second cause (22-26 Nov 2026)
+
+**Rollout result:** six of the seven reflashed boards ran clean past 24 h; Family Room / Kitchen past 58 h. The office board restarted once (~11:10, 22 Nov) and has not repeated. The **1st-floor connection board** (which also runs the shaver bridge) kept resetting: 13 task-watchdog resets after its 22 Nov flash, at **irregular** uptimes (9-249 min), so no longer the 10-minute clock. Its shaver pairing had also been lost.
+
+**Test 1: ESP-IDF 5.5.5 pin (23 Nov ~09:18).** The shaver bridge component has a known issue (its #26): ESPHome's ESP-IDF 5.5.6 drops BLE bonds. One change: the framework pinned to 5.5.5, bridge kept. 8.4 h clean, then six more resets overnight (last 04:26, 24 Nov). **The pin alone did not fix it** (kept, as the bridge's maintainer recommends).
+
+**What did:** on 24 Nov ~09:30 the shaver was reset and **re-bonded to the bridge** (encrypted, "Paired: Yes"), and the stale HA device for the board's old name deleted. Since 04:26 that morning: **no restart for 52 h+** (to 26 Nov 08:35), against counter 36 → 42 in the 24 h before. The planned 24 h test with the bridge removed was not needed. Reading of the evidence: an unbonded bridge retrying a connection to a device that refuses it keeps the radio busy, the same active-connection load seen with the coffee machine on Family Room; with the bond back the retries stopped.
+
+**Not closed yet:**
+- The shaver **integration** isn't set up: "Read capabilities" returned only the Control service (Device Information, Battery, Platform and History failed). Next: the integration's debug log during a read, then set-up, then a fresh 24 h restart check, because its polling adds load.
+- The integration still looks for the board's **old service names** (the pre-rename board name) every minute: set it up again against the renamed device.
+
+**Other boards:** short "connection reset by peer" drops seen fleet-wide at the same moments as the plant board's (23 Nov), with no reboots and no Wi-Fi events in the router log: a network-side stall, tracked in the plant monitoring repo (doc 19), not this incident.
+
+**ESPHome 2026.11.1** (offered 25 Nov): patch notes checked (display, modem, image, ESP8266 OTA, voice, http_request, esp32_hosted, libsodium) with nothing for these boards. **Held** until the open tests finish (one variable at a time).
+
 ## Lessons
 - **Line resets up against the board's own clocks.** "Whole multiples of 10 minutes of uptime" pointed straight at the one 10-minute job; wall-clock times alone hid it.
 - **Big work in an interval lambda runs on the main loop.** Building and sending an 8 KB message every 10 minutes was enough to starve the watchdog on a busy board. Keep periodic work small, or spread it out.
 - **Instrument before guessing.** Adding heap and loop-time sensors ruled out three hypotheses within an hour.
 - **One variable per flash.** Each test changed exactly one thing.
 - **Read the backtrace for *where*, not just *that*.** An idle-task backtrace on the crashed core points away from the application loop.
+- **A device that has lost its bond can load the board that keeps calling it.** Re-pair before rewriting the board.
 - **Check upstream early.** Matching a signature to open issues stops you redesigning a working configuration to chase a platform bug.

@@ -12,7 +12,7 @@
 > - **Roles ([doc 01](docs/01-proxy-roles.md)):** one **connection proxy per floor**, passive proxies elsewhere, and **lean** plant/metering boards with no optional radio or MQTT work.
 > - **Discovery logger ([doc 02](docs/02-scanner-v2.md)):** de-duplicates devices **on the ESP32** and publishes every 10 minutes. It captured **300+ distinct devices**; v2 cut the per-advertisement work to a single lookup.
 > - **Faults fixed:** an unbounded list **crashed a board** (capped at 200); a **15 s MQTT keepalive** caused disconnect cycling (60 s).
-> - **Incident ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)):** task-watchdog resets. Six hypotheses eliminated one at a time; then a restart counter showed every in-service reset at a **whole multiple of 10 minutes of uptime**: the 10-minute ~8 KB list publish. Removed on one board (33.6 h clean), then on all eight (22 Nov).
+> - **Incident ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)):** task-watchdog resets. Six hypotheses eliminated one at a time; then a restart counter showed every in-service reset at a **whole multiple of 10 minutes of uptime**: the 10-minute ~8 KB list publish. Removed on one board (33.6 h clean), then on all eight (22 Nov). The 1st-floor board's remaining resets stopped once its shaver was **re-bonded** to the bridge (52 h+ clean from 24 Nov); an ESP-IDF 5.5.5 pin alone had not fixed them.
 
 **Portfolio position:** Field level · wireless sensor network. Occupancy sensing is the input to demand-based control (DCV, optimum start, lighting). Related: [HA integration schedule](https://github.com/the-control-cabinet/home-assistant-integration-schedule)
 
@@ -35,7 +35,7 @@ Out of scope: active connections to devices (beyond what HA's proxy does), and 3
 |---|---|
 | [01 Proxy roles](docs/01-proxy-roles.md) | One connection proxy per floor, passive proxies, lean monitoring boards; profiles and rules |
 | [02 Discovery logger v2](docs/02-scanner-v2.md) | Purpose, vector → map rewrite, active scanning for names, HA side |
-| [03 Incident: watchdog resets on ESPHome 2026.10.0](docs/03-incident-esphome-2026-10-watchdog.md) | Evidence, elimination table, upstream reports, status (open) |
+| [03 Incident: watchdog resets on ESPHome 2026.10.0](docs/03-incident-esphome-2026-10-watchdog.md) | Evidence, elimination table, upstream reports, the 10-minute publish, the 1st-floor board's lost bond, status |
 | [04 Rename and clean-up runbook](docs/04-rename-and-cleanup-runbook.md) | Renaming boards: HA, Bermuda, MQTT, orphaned entities, recorder |
 | [05 Calibration exercise (planned)](docs/05-calibration-exercise.md) | Survey, global ref_power and attenuation, per-receiver offsets, walk test, acceptance criteria |
 
@@ -93,7 +93,11 @@ flowchart LR
 
 ## 6. Roadmap
 - [x] **Watchdog resets:** cause found (the 10-minute list publish), removed on one board, then the fleet (22 Nov) ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)).
-- [ ] 24-48 h check after the rollout; then the 1st-floor board's second cause (weak Wi-Fi, shaver component, MQTT discovery); then decide whether the device list returns as small per-device messages.
+- [x] 24-48 h check after the rollout: clean, except the 1st-floor board (22-26 Nov).
+- [x] 1st-floor board's second cause: shaver bond lost; re-bonded 24 Nov, 52 h+ clean (ESP-IDF 5.5.5 pin kept).
+- [ ] Shaver integration set-up (debug log of "Read capabilities" first), then a fresh 24 h restart check.
+- [ ] Decide whether the device list returns as small per-device messages; then remove the restart counter.
+- [ ] ESPHome 2026.11.1: held until the open tests finish.
 - [ ] Move the ground-floor connection role to the understairs plant board, after the fix.
 - [ ] **Calibration exercise ([doc 05](docs/05-calibration-exercise.md)):** measure every receiver at 1 m against a fixed-power reference, set per-scanner offsets, fit attenuation, then a walk test against acceptance criteria. Never done so far: presence currently runs on defaults.
 - [ ] 3D spatial mapping with Bermuda (floor-aware).
