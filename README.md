@@ -95,9 +95,10 @@ flowchart LR
 - [x] **Watchdog resets:** cause found (the 10-minute list publish), removed on one board, then the fleet (22 Nov) ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)).
 - [x] 24-48 h check after the rollout: clean, except the 1st-floor board (22-26 Nov).
 - [x] 1st-floor board's second cause: shaver bond lost; re-bonded 24 Nov, 52 h+ clean (ESP-IDF 5.5.5 pin kept).
-- [ ] Shaver integration set-up (debug log of "Read capabilities" first), then a fresh 24 h restart check.
+- [x] Shaver integration set up and reporting; board clean 77 h+ with it running (27 Nov).
+- [ ] 24 h restart check on 2026.11.1 + bridge 1.15.0 (to 28 Nov ~10:35), then close the incident.
 - [ ] Decide whether the device list returns as small per-device messages; then remove the restart counter.
-- [ ] ESPHome 2026.11.1: held until the open tests finish.
+- [x] ESPHome 2026.11.1 on the whole fleet (27 Nov); shaver bridge pinned to release v0.34.0 (1.15.0), ESP-IDF 5.5.5 kept.
 - [ ] Move the ground-floor connection role to the understairs plant board, after the fix.
 - [ ] **Calibration exercise ([doc 05](docs/05-calibration-exercise.md)):** measure every receiver at 1 m against a fixed-power reference, set per-scanner offsets, fit attenuation, then a walk test against acceptance criteria. Never done so far: presence currently runs on defaults.
 - [ ] 3D spatial mapping with Bermuda (floor-aware).

@@ -106,11 +106,17 @@ The same signature (`Task wdt` in `esp_vApplicationIdleHook`, crashed core 1, ES
 
 **ESPHome 2026.11.1** (offered 25 Nov): patch notes checked (display, modem, image, ESP8266 OTA, voice, http_request, esp32_hosted, libsodium) with nothing for these boards. **Held** until the open tests finish (one variable at a time).
 
+## Update: the integration, the fleet update, and closure (27-28 Nov 2026)
+- **Shaver integration:** found already set up and working (integration v0.34.0; a "Philips Shaver" device with 43 entities and a "Connection" device for the bridge): battery, remaining shaves and last shave duration all reporting. The board had run clean with it polling: **last boot still 24 Nov 04:26** at 27 Nov 09:40 (77 h+), heap 121 KB free, loop 19 ms, Wi-Fi −59 dBm.
+- **Fleet update (27 Nov ~10:35):** every board to ESPHome 2026.11.1. On this board the ESP-IDF 5.5.5 pin stayed, and the bridge moved **1.14.3 → 1.15.0** with the component pinned to the integration's release tag (v0.34.0) instead of `main`. 1.15.0 only adds a service for GATT captures in bug reports. The **bond survived the update**: shaver connected again within minutes (confirmed 11:11).
+- **24 h restart check on the new build:** *result to be added (28 Nov ~10:35).* If clean: **incident closed**, the restart counter comes off, and the device-list decision follows.
+
 ## Lessons
 - **Line resets up against the board's own clocks.** "Whole multiples of 10 minutes of uptime" pointed straight at the one 10-minute job; wall-clock times alone hid it.
 - **Big work in an interval lambda runs on the main loop.** Building and sending an 8 KB message every 10 minutes was enough to starve the watchdog on a busy board. Keep periodic work small, or spread it out.
 - **Instrument before guessing.** Adding heap and loop-time sensors ruled out three hypotheses within an hour.
 - **One variable per flash.** Each test changed exactly one thing.
 - **Read the backtrace for *where*, not just *that*.** An idle-task backtrace on the crashed core points away from the application loop.
+- **Pin external components to a release** that matches the integration ("always flash a matching pair"); `main` changes on every build.
 - **A device that has lost its bond can load the board that keeps calling it.** Re-pair before rewriting the board.
 - **Check upstream early.** Matching a signature to open issues stops you redesigning a working configuration to chase a platform bug.

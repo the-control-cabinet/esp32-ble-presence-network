@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.6.0] - 2026-11-27
+- Incident 03 update: shaver integration found set up and reporting (board clean 77 h+ with it); fleet to ESPHome 2026.11.1; bridge 1.15.0 pinned to the integration's release tag; bond survived the update; closure pending the 24 h check. New lesson (pin external components to a release).
+- README: roadmap.
+
 ## [2.5.0] - 2026-11-26
 - Incident 03 update (22-26 Nov): rollout result; the 1st-floor board's irregular resets; ESP-IDF 5.5.5 pin (bridge issue #26) didn't fix them alone; re-bonding the shaver did (52 h+ clean); shaver integration set-up and old service names still open; fleet-wide reset-by-peer drops are network-side; ESPHome 2026.11.1 checked and held. New lesson.
 - README: incident summary, document table, roadmap.
