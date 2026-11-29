@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.7.0] - 2026-11-29
+- Incident 03 **closed**: 24 h check passed on 2026.11.1 (1st-floor board 23.2 h clean to a planned flash); restart counter retired with final counts; 1st-floor board diagnostic sensors removed and MQTT discovery turned off (duplicate announcements cleared); device list stays off, count kept.
+- README: status and roadmap.
+
 ## [2.6.0] - 2026-11-27
 - Incident 03 update: shaver integration found set up and reporting (board clean 77 h+ with it); fleet to ESPHome 2026.11.1; bridge 1.15.0 pinned to the integration's release tag; bond survived the update; closure pending the 24 h check. New lesson (pin external components to a release).
 - README: roadmap.

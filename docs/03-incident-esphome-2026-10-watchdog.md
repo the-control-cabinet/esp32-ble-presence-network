@@ -109,7 +109,14 @@ The same signature (`Task wdt` in `esp_vApplicationIdleHook`, crashed core 1, ES
 ## Update: the integration, the fleet update, and closure (27-28 Nov 2026)
 - **Shaver integration:** found already set up and working (integration v0.34.0; a "Philips Shaver" device with 43 entities and a "Connection" device for the bridge): battery, remaining shaves and last shave duration all reporting. The board had run clean with it polling: **last boot still 24 Nov 04:26** at 27 Nov 09:40 (77 h+), heap 121 KB free, loop 19 ms, Wi-Fi −59 dBm.
 - **Fleet update (27 Nov ~10:35):** every board to ESPHome 2026.11.1. On this board the ESP-IDF 5.5.5 pin stayed, and the bridge moved **1.14.3 → 1.15.0** with the component pinned to the integration's release tag (v0.34.0) instead of `main`. 1.15.0 only adds a service for GATT captures in bug reports. The **bond survived the update**: shaver connected again within minutes (confirmed 11:11).
-- **24 h restart check on the new build:** *result to be added (28 Nov ~10:35).* If clean: **incident closed**, the restart counter comes off, and the device-list decision follows.
+- **24 h restart check on the new build: passed.** Every board ran 24 h+ on 2026.11.1 with no unplanned restart (28 Nov ~10:35); the 1st-floor board then ran a further **23.2 h** without a restart until a planned clean-up flash (28 Nov 19:53 → 29 Nov 19:03: uptime 83,341 s; brief "unavailable" moments at 18:20-18:51 were a router and access-point restart, the uptime didn't reset).
+
+## Closure (29 Nov 2026)
+**Incident closed.** Cause 1: the 10-minute ~8 KB device-list publish (removed 20-22 Nov). Cause 2 (1st-floor board): a lost shaver bond keeping the radio busy with refused connections (re-bonded 24 Nov), with ESP-IDF 5.5.5 pinned per the bridge's issue #26.
+
+**Clean-up:** the HA restart-counter package (from 19 Nov) removed. Final counts, for the record: 1st floor 44, Family/Kitchen 14, office 12, master bedroom 11, Bedroom 3 11, Lounge 9, 2nd floor 6, Play room 5, almost all before the fixes. The 1st-floor board's heap and loop-time sensors removed (29 Nov build), and its MQTT discovery turned off: its sensors had been announced twice (MQTT and API), and the stale MQTT copies were cleared from the broker.
+
+**Device-list decision:** the 10-minute list stays off; the count is published (the dependable output, [doc 02](02-scanner-v2.md)).
 
 ## Lessons
 - **Line resets up against the board's own clocks.** "Whole multiples of 10 minutes of uptime" pointed straight at the one 10-minute job; wall-clock times alone hid it.

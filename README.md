@@ -12,7 +12,7 @@
 > - **Roles ([doc 01](docs/01-proxy-roles.md)):** one **connection proxy per floor**, passive proxies elsewhere, and **lean** plant/metering boards with no optional radio or MQTT work.
 > - **Discovery logger ([doc 02](docs/02-scanner-v2.md)):** de-duplicates devices **on the ESP32** and publishes every 10 minutes. It captured **300+ distinct devices**; v2 cut the per-advertisement work to a single lookup.
 > - **Faults fixed:** an unbounded list **crashed a board** (capped at 200); a **15 s MQTT keepalive** caused disconnect cycling (60 s).
-> - **Incident ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)):** task-watchdog resets. Six hypotheses eliminated one at a time; then a restart counter showed every in-service reset at a **whole multiple of 10 minutes of uptime**: the 10-minute ~8 KB list publish. Removed on one board (33.6 h clean), then on all eight (22 Nov). The 1st-floor board's remaining resets stopped once its shaver was **re-bonded** to the bridge (52 h+ clean from 24 Nov); an ESP-IDF 5.5.5 pin alone had not fixed them.
+> - **Incident ([doc 03](docs/03-incident-esphome-2026-10-watchdog.md)):** task-watchdog resets. Six hypotheses eliminated one at a time; then a restart counter showed every in-service reset at a **whole multiple of 10 minutes of uptime**: the 10-minute ~8 KB list publish. Removed on one board (33.6 h clean), then on all eight (22 Nov). The 1st-floor board's remaining resets stopped once its shaver was **re-bonded** to the bridge (52 h+ clean from 24 Nov); an ESP-IDF 5.5.5 pin alone had not fixed them. **Closed 29 Nov** after a clean 24 h on ESPHome 2026.11.1 with the bridge pinned to a release.
 
 **Portfolio position:** Field level · wireless sensor network. Occupancy sensing is the input to demand-based control (DCV, optimum start, lighting). Related: [HA integration schedule](https://github.com/the-control-cabinet/home-assistant-integration-schedule)
 
@@ -96,7 +96,7 @@ flowchart LR
 - [x] 24-48 h check after the rollout: clean, except the 1st-floor board (22-26 Nov).
 - [x] 1st-floor board's second cause: shaver bond lost; re-bonded 24 Nov, 52 h+ clean (ESP-IDF 5.5.5 pin kept).
 - [x] Shaver integration set up and reporting; board clean 77 h+ with it running (27 Nov).
-- [ ] 24 h restart check on 2026.11.1 + bridge 1.15.0 (to 28 Nov ~10:35), then close the incident.
+- [x] 24 h restart check on 2026.11.1 + bridge 1.15.0 passed (28-29 Nov); **incident 03 closed** (29 Nov), restart counter retired.
 - [ ] Decide whether the device list returns as small per-device messages; then remove the restart counter.
 - [x] ESPHome 2026.11.1 on the whole fleet (27 Nov); shaver bridge pinned to release v0.34.0 (1.15.0), ESP-IDF 5.5.5 kept.
 - [ ] Move the ground-floor connection role to the understairs plant board, after the fix.
