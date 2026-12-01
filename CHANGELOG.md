@@ -1,5 +1,8 @@
 # Changelog
 
+## [2.7.1] - 2026-12-01 (batch 22)
+- README: status moved from the title to the status badge; portfolio numbering replaced by the programme steps (A-F) and levels; portfolio badge links to the account page.
+
 ## [2.7.0] - 2026-11-29
 - Incident 03 **closed**: 24 h check passed on 2026.11.1 (1st-floor board 23.2 h clean to a planned flash); restart counter retired with final counts; 1st-floor board diagnostic sensors removed and MQTT discovery turned off (duplicate announcements cleared); device list stays off, count kept.
 - README: status and roadmap.

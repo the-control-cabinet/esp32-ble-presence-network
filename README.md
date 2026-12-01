@@ -102,7 +102,7 @@ flowchart LR
 - [ ] Move the ground-floor connection role to the understairs plant board, after the fix.
 - [ ] **Calibration exercise ([doc 05](docs/05-calibration-exercise.md)):** measure every receiver at 1 m against a fixed-power reference, set per-scanner offsets, fit attenuation, then a walk test against acceptance criteria. Never done so far: presence currently runs on defaults.
 - [ ] 3D spatial mapping with Bermuda (floor-aware).
-- [ ] Feed room presence into the supervisory layer (#3): occupancy-based heating and lighting.
+- [ ] Feed room presence into the supervisory layer: occupancy-based heating and lighting.
 - [ ] Confirm whether the device-list attributes now populate; drop the list topic if the count is enough.
 - [ ] Compare the custom scanner with HA's native Bluetooth advertisement monitor, and retire whichever is redundant.
 
